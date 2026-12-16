@@ -20,12 +20,16 @@
 #include "main.h"
 #include "cmsis_os.h"
 #include "dma.h"
+#include "i2c.h"
+#include "stm32f1xx_hal_uart.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "serial.h"
+#include "oled.h"
+#include <stdint.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -47,7 +51,12 @@
 
 /* USER CODE BEGIN PV */
 uint8_t rx;
-motor MotorInf;
+uint8_t bufcheck='R';
+motor MotorInf = {
+  .speed = 0,
+  .position = 0,
+  .current = 0
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -61,8 +70,11 @@ void MX_FREERTOS_Init(void);
 /* USER CODE BEGIN 0 */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
     if(huart == &huart1){
-      osMessageQueueGet(SerialQueueHandle,&rx,0,0);
-      HAL_UART_Receive_DMA(&huart1,&rx,1);
+      
+      
+      osMessageQueuePut(SerialQueueHandle,&rx,0,0);
+     
+      HAL_UART_Receive_DMA(&huart1,&rx,sizeof(rx)); 
     }
   }
 /* USER CODE END 0 */
@@ -85,6 +97,9 @@ int main(void)
 
   /* USER CODE BEGIN Init */
 
+
+
+
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -98,9 +113,13 @@ int main(void)
   MX_GPIO_Init();
   MX_DMA_Init();
   MX_USART1_UART_Init();
+  MX_I2C1_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_UART_Receive_DMA(&huart1, &rx, 1);
-  
+  HAL_UART_Receive_DMA(&huart1, &rx, sizeof(rx));
+  HAL_Delay(20);
+  OLED_Init();
+
   /* USER CODE END 2 */
 
   /* Init scheduler */

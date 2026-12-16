@@ -9,4 +9,5 @@ typedef struct{
 
 
 extern motor MotorInf;
+
 #endif
