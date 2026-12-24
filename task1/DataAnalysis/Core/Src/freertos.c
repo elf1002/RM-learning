@@ -58,15 +58,8 @@ const osThreadAttr_t LEDTask_attributes = {
 osThreadId_t SerialTaskHandle;
 const osThreadAttr_t SerialTask_attributes = {
   .name = "SerialTask",
-  .stack_size = 128 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityHigh,
-};
-/* Definitions for OLEDTask */
-osThreadId_t OLEDTaskHandle;
-const osThreadAttr_t OLEDTask_attributes = {
-  .name = "OLEDTask",
-  .stack_size = 128 * 4,
-  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for SerialQueue */
 osMessageQueueId_t SerialQueueHandle;
@@ -81,7 +74,6 @@ const osMessageQueueAttr_t SerialQueue_attributes = {
 
 void StartLEDTask(void *argument);
 extern void StartSerialTask(void *argument);
-extern void StartOLEDTask(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -138,9 +130,6 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of SerialTask */
   SerialTaskHandle = osThreadNew(StartSerialTask, NULL, &SerialTask_attributes);
-
-  /* creation of OLEDTask */
-  OLEDTaskHandle = osThreadNew(StartOLEDTask, NULL, &OLEDTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

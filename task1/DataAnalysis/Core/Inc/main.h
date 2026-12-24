@@ -37,11 +37,12 @@ extern "C" {
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
 extern osMessageQueueId_t SerialQueueHandle;
+
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/
 /* USER CODE BEGIN EC */
-
+void UART_Receive_Start();
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/

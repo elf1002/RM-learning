@@ -19,16 +19,12 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "cmsis_os.h"
-#include "dma.h"
-#include "i2c.h"
-#include "stm32f1xx_hal_uart.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "serial.h"
-#include "oled.h"
 #include <stdint.h>
 /* USER CODE END Includes */
 
@@ -68,15 +64,20 @@ void MX_FREERTOS_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+
+  
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
     if(huart == &huart1){
       
+      HAL_UART_Transmit_IT(&huart1, &rx, sizeof(rx));
       
       osMessageQueuePut(SerialQueueHandle,&rx,0,0);
      
-      HAL_UART_Receive_DMA(&huart1,&rx,sizeof(rx)); 
+      HAL_UART_Receive_IT(&huart1,&rx,sizeof(rx)); 
     }
   }
+
 /* USER CODE END 0 */
 
 /**
@@ -111,15 +112,13 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_DMA_Init();
   MX_USART1_UART_Init();
-  MX_I2C1_Init();
-  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_UART_Receive_DMA(&huart1, &rx, sizeof(rx));
-  HAL_Delay(20);
-  OLED_Init();
+  HAL_UART_Receive_IT(&huart1,&rx,sizeof(rx)); 
 
+ 
+
+  HAL_UART_Transmit(&huart1, (uint8_t*)"BOOT\r\n", 6, 100);
   /* USER CODE END 2 */
 
   /* Init scheduler */

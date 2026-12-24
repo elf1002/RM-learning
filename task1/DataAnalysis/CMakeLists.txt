@@ -46,8 +46,7 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/App/Tasks/serial.c
     Core/App/Tasks/CRC8_CRC16.c 
-    Core/App/Tasks/oled.c
-    Core/App/Tasks/font.c# Add user sources here
+    # Add user sources here
 )
 
 # Add include paths
