@@ -70,7 +70,7 @@ void MX_FREERTOS_Init(void);
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
     if(huart == &huart1){
       
-      HAL_UART_Transmit_IT(&huart1, &rx, sizeof(rx));
+      //HAL_UART_Transmit_IT(&huart1, &rx, sizeof(rx));
       
       osMessageQueuePut(SerialQueueHandle,&rx,0,0);
      
@@ -78,6 +78,12 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
     }
   }
 
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart){
+  if(huart == &huart1){
+    __HAL_UART_CLEAR_OREFLAG(huart);
+    HAL_UART_Receive_IT(&huart1, &rx, 1);   // 出错后重新开启接收
+  }
+}
 /* USER CODE END 0 */
 
 /**

@@ -16,6 +16,7 @@ extern motor MotorInf;
 int counter=0;
 char tmp[64];
 
+
 void StartSerialTask(void *argument){
     uint8_t command[25];
     uint8_t CommandIndex=0;
@@ -41,34 +42,63 @@ void StartSerialTask(void *argument){
                 CommandIndex = 0;
             } 
         }else if(CommandIndex == 2){
-            if(receive > 25 || receive <4){
+            if(receive == 1){
+                command[2] = receive;
+                CommandIndex++;
+            }else{
+                CommandIndex = 0;
+            }
+        }else if(CommandIndex == 3){
+            if(receive != 0x0c){
                 CommandIndex=0;
                 continue;
             }
-            command[2] = receive;
+            command[3] = receive;
             CommandIndex++;
             CommandLength = receive;
         }else{
             command[CommandIndex++] = receive;
-            if(CommandIndex == CommandLength){
-                MotorInf.speed = *(float*)&command[3];
-                MotorInf.position = *(float*)&command[7];
-                MotorInf.current = *(float*)&command[11];
-                CommandIndex = 0;
-                CommandLength = 0;
-                
-                snprintf(tmp,sizeof(tmp), "s=%.2f,p=%.2f,c=%.2f\r\n",MotorInf.speed, MotorInf.position, MotorInf.current);
-                HAL_UART_Transmit(&huart1, (uint8_t*)tmp, strlen(tmp), 100);
+            if(CommandIndex == 18){
+                if(!verify_CRC16_check_sum(command,18)){
+                    CommandIndex = 0;
+                    CommandLength=0;
+                    continue;
+                }
             }
-            
-
-            
+            if(CommandIndex == 20){
+                if(command[18] == 0x0d && command[19] == 0x0a){
+                    MotorInf.speed = *(float*)&command[4];
+                    MotorInf.position = *(float*)&command[8];
+                    MotorInf.current = *(float*)&command[12];
+                    snprintf(tmp,sizeof(tmp), "s=%.2f,p=%.2f,c=%.2f\r\n",MotorInf.speed, MotorInf.position, MotorInf.current);
+                    HAL_UART_Transmit(&huart1, (uint8_t*)tmp, strlen(tmp), 100);
+                    CommandIndex = 0;
+                    CommandLength = 0;
+                }else{
+                    CommandIndex = 0;
+                    CommandLength = 0;
+                }
+                    
+            }
         }
+                
+    }
+}
+        //else if(CommandIndex == 2){
+        
+        // }else{
+            
+                
+        //         snprintf(tmp,sizeof(tmp), "s=%.2f,p=%.2f,c=%.2f\r\n",MotorInf.speed, MotorInf.position, MotorInf.current);
+        //         HAL_UART_Transmit(&huart1, (uint8_t*)tmp, strlen(tmp), 100);
+        //     }
+        // }
+
         // char tmp[64];
         // sprintf(tmp, "commandindex%d\r\n",CommandIndex);
         // HAL_UART_Transmit(&huart1, (uint8_t*)tmp, strlen(tmp), 100);
         
-    }
-}
+    
+
 
 
