@@ -84,6 +84,14 @@ void StartSerialTask(void *argument){
                 
     }
 }
+
+
+void StartLEDTask(void *argument){
+    for(;;){
+        HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_13);
+        osDelay(500);
+    }
+}
         //else if(CommandIndex == 2){
         
         // }else{

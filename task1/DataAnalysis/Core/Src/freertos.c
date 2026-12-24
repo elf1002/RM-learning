@@ -148,12 +148,13 @@ void MX_FREERTOS_Init(void) {
   * @retval None
   */
 /* USER CODE END Header_StartLEDTask */
-void StartLEDTask(void *argument)
+__weak void StartLEDTask(void *argument)
 {
   /* USER CODE BEGIN StartLEDTask */
   /* Infinite loop */
   for(;;)
   {
+    
     osDelay(1);
   }
   /* USER CODE END StartLEDTask */
